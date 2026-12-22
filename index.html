@@ -1,302 +1,599 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Private Feed</title>
+  <meta property="og:title" content="Private Feed">
+  <meta property="og:description" content="Private Feed • VIP Access">
+  
+  <meta property="og:type" content="website">
 
-<meta property="og:title" content="WhatshApp Me">
-<meta property="og:image" content="https://thumbsnap.com/i/iVo9zNDo.jpg">
-<meta property="og:type" content="website">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Favicon Logo TikTok -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23000000'/%3E%3Cpath fill='%2325F4EE' d='M32.4 15.6c-2.2-1.4-3.7-3.7-4-6.4h-4.6v20.6c0 2.3-1.9 4.2-4.2 4.2s-4.2-1.9-4.2-4.2 1.9-4.2 4.2-4.2c.4 0 .9.1 1.3.2v-4.7c-.4-.1-.9-.1-1.3-.1-4.9 0-8.9 4-8.9 8.9s4 8.9 8.9 8.9 8.9-4 8.9-8.9V19.4c1.8 1.3 4 2.1 6.4 2.1v-4.6c-.9 0-1.8-.5-2.5-1.3z' transform='translate(-1.5 -1)'/%3E%3Cpath fill='%23FE2C55' d='M32.4 15.6c-2.2-1.4-3.7-3.7-4-6.4h-4.6v20.6c0 2.3-1.9 4.2-4.2 4.2s-4.2-1.9-4.2-4.2 1.9-4.2 4.2-4.2c.4 0 .9.1 1.3.2v-4.7c-.4-.1-.9-.1-1.3-.1-4.9 0-8.9 4-8.9 8.9s4 8.9 8.9 8.9 8.9-4 8.9-8.9V19.4c1.8 1.3 4 2.1 6.4 2.1v-4.6c-.9 0-1.8-.5-2.5-1.3z' transform='translate(1.5 1)'/%3E%3Cpath fill='%23FFFFFF' d='M32.4 15.6c-2.2-1.4-3.7-3.7-4-6.4h-4.6v20.6c0 2.3-1.9 4.2-4.2 4.2s-4.2-1.9-4.2-4.2 1.9-4.2 4.2-4.2c.4 0 .9.1 1.3.2v-4.7c-.4-.1-.9-.1-1.3-.1-4.9 0-8.9 4-8.9 8.9s4 8.9 8.9 8.9 8.9-4 8.9-8.9V19.4c1.8 1.3 4 2.1 6.4 2.1v-4.6c-.9 0-1.8-.5-2.5-1.3z'/%3E%3C/svg%3E">
 
-<style>
-body{margin:0;font-family:Arial;overflow:hidden;color:white}
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-/* VIDEO NORMAL */
-.bg-video{
-position:fixed;
-width:100%;
-height:100%;
-object-fit:cover;
-z-index:-2;
-transition:opacity .5s ease;
-}
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: #000;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
 
-/* OVERLAY GELAP TIPIS */
-body::after{
-content:"";
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background:rgba(0,0,0,.28);
-z-index:-1;
-}
+    .app-frame {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
 
-/* HEADER */
-.whatsapp-header{
-display:flex;
-align-items:center;
-padding:10px;
-background:rgba(0,0,0,.4);
-backdrop-filter:blur(4px);
-}
+    .non-clickable {
+      pointer-events: none;
+      cursor: default;
+    }
 
-.blur-content{text-align:center;margin-top:90px}
+    .bg-slider {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
 
-.stats{display:flex;justify-content:center;gap:50px;margin:15px 0;}
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: brightness(0.84);
+      opacity: 0;
+      transition: opacity 0.45s ease-in-out, transform 2.2s ease-out;
+      transform: scale(1.04);
+    }
 
-.number{font-size:20px;font-weight:bold}
+    .bg-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
 
-.fa-circle{color:#00ff6a;font-size:8px;animation:blink 1s infinite;}
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.58) 0%,
+        rgba(0, 0, 0, 0.12) 32%,
+        rgba(0, 0, 0, 0.22) 65%,
+        rgba(0, 0, 0, 0.88) 100%
+      );
+      z-index: 2;
+    }
 
-@keyframes blink{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+    .top-bar {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      left: 0;
+      right: 0;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+    }
 
-/* POSISI TOMBOL */
-.sticky-buttons{
-position:fixed;
-bottom:70px;
-width:100%;
-display:flex;
-flex-direction:column;
-align-items:center;
-}
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(254, 44, 85, 0.92);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(254, 44, 85, 0.65);
+    }
 
-/* TOMBOL */
-button{
-min-width:200px;
-padding:13px;
-border:none;
-border-radius:50px;
-margin:6px;
-color:white;
-font-size:15px;
-cursor:pointer;
-animation:wave 2s infinite;
-backdrop-filter:blur(6px);
+    .top-tabs {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-size: 15px;
+      font-weight: 700;
+    }
 
-display:flex;
-align-items:center;
-justify-content:center;
-gap:8px;
+    .top-tabs span {
+      color: rgba(255, 255, 255, 0.65);
+      position: relative;
+      padding-bottom: 5px;
+    }
 
-transform:translateX(-8px);
-}
+    .top-tabs span.active {
+      color: #fff;
+    }
 
-/* ICON SERAGAM */
-button i{
-width:18px;
-text-align:center;
-animation:iconPop 1.5s infinite;
-}
+    .top-tabs span.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: #fff;
+      border-radius: 2px;
+    }
 
-/* WARNA TRANSPARAN */
-.join-button{background:rgba(37,211,102,.7);}
-.tiktok-button{background:rgba(0,0,0,.6);}
-.telegram-button{background:rgba(0,136,204,.7);}
-.exit-button{background:rgba(255,45,45,.7);}
+    .center-overlay {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      width: 68%;
+      max-width: 245px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
 
-@keyframes wave{
-0%{transform:translateY(0) translateX(-8px)}
-50%{transform:translateY(-5px) translateX(-8px)}
-100%{transform:translateY(0) translateX(-8px)}
-}
+    .glass-card {
+      background: rgba(16, 16, 20, 0.64);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(254, 44, 85, 0.48);
+      border-radius: 16px;
+      padding: 12px 13px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
 
-@keyframes iconPop{
-0%{transform:scale(1) rotate(0deg);}
-30%{transform:scale(1.2) rotate(-10deg);}
-60%{transform:scale(1.2) rotate(10deg);}
-100%{transform:scale(1) rotate(0deg);}
-}
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fe2c55;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
 
-/* CHAT */
-.chat-container{
-position:fixed;
-left:10px;
-bottom:300px;
-}
+    .tiktok-logo-svg {
+      width: 18px;
+      height: 18px;
+      filter: drop-shadow(-1.5px 0 0 #25f4ee) drop-shadow(1.5px 0 0 #fe2c55);
+    }
 
-.chat-bubble{
-display:flex;
-gap:6px;
-background:rgba(255,255,255,.25);
-color:#111;
-padding:6px 8px;
-border-radius:12px;
-margin:4px;
-font-size:11px;
-backdrop-filter:blur(4px);
-animation:fadeIn .3s;
-}
+    .glitch-text {
+      color: #fff;
+      text-shadow: -1.5px 0 #25f4ee, 1.5px 0 #fe2c55;
+      font-weight: 900;
+      font-size: 15px;
+    }
 
-@keyframes fadeIn{
-from{opacity:0;transform:translateY(10px)}
-to{opacity:1;transform:translateY(0)}
-}
+    .glass-card p {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #f3f3f3;
+    }
 
-.chat-avatar{
-width:22px;
-height:22px;
-border-radius:50%;
-}
+    .btn-continue {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #fe2c55 0%, #ff1744 100%);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 24px rgba(254, 44, 85, 0.8);
+      animation: pulseBtn 1.8s infinite;
+      transition: transform 0.15s ease;
+      cursor: pointer;
+      pointer-events: auto;
+    }
 
-/* EMOJI */
-.float-container{
-position:fixed;
-right:10px;
-bottom:100px;
-pointer-events:none;
-}
+    .btn-continue:active {
+      transform: scale(0.96);
+    }
 
-.float-item{
-position:absolute;
-animation:floatUp 3s linear forwards;
-}
+    .btn-exit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease;
+      cursor: pointer;
+      pointer-events: auto;
+    }
 
-@keyframes floatUp{
-0%{transform:translateY(0);opacity:0;}
-10%{opacity:1;}
-100%{transform:translateY(-280px);opacity:0;}
-}
-</style>
+    .btn-exit:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .right-sidebar {
+      position: absolute;
+      right: 10px;
+      bottom: calc(114px + env(safe-area-inset-bottom));
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      margin-bottom: 5px;
+    }
+
+    .avatar-img {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      object-fit: cover;
+      display: block;
+    }
+
+    .plus-badge {
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #fe2c55;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .side-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .side-btn svg {
+      width: 29px;
+      height: 29px;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6));
+    }
+
+    .bottom-info {
+      position: absolute;
+      left: 14px;
+      right: 72px;
+      bottom: calc(66px + env(safe-area-inset-bottom));
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .username {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .verified-tick {
+      width: 14px;
+      height: 14px;
+      fill: #20d5ec;
+    }
+
+    .caption {
+      font-size: 12.8px;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .caption span {
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .sound-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #fff;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .disc-spin {
+      position: absolute;
+      right: 11px;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #444 25%, #111 70%);
+      border: 6px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      animation: spin 4s linear infinite;
+    }
+
+    .disc-spin img {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(54px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: #000;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 4;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .nav-item.active {
+      color: #fff;
+    }
+
+    .nav-item svg {
+      width: 21px;
+      height: 21px;
+      fill: currentColor;
+    }
+
+    .upload-btn {
+      position: relative;
+      width: 42px;
+      height: 27px;
+      background: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-weight: 900;
+      font-size: 19px;
+      box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
+    }
+
+    @keyframes pulseBtn {
+      0% { box-shadow: 0 0 16px rgba(254, 44, 85, 0.65); }
+      50% { box-shadow: 0 0 32px rgba(254, 44, 85, 1); }
+      100% { box-shadow: 0 0 16px rgba(254, 44, 85, 0.65); }
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+  </style>
 </head>
-
 <body>
 
-<video class="bg-video" autoplay muted loop id="bgVideo"></video>
+  <div class="app-frame">
+    <div class="bg-slider non-clickable" id="bgSlider">
+      <video src="https://thumbsnap.com/i/GGYz3d9E.mp4" class="bg-slide active" data-slide="0" autoplay muted playsinline preload="auto"></video>
+      <video src="https://thumbsnap.com/i/vQdsC61e.mp4" class="bg-slide" data-slide="1" autoplay muted playsinline preload="auto"></video>
+      <video src="https://thumbsnap.com/i/dn2mrjTk.mp4" class="bg-slide" data-slide="2" autoplay muted playsinline preload="auto"></video>
+      <video src="https://thumbsnap.com/i/pUwbAXVk.mp4" class="bg-slide" data-slide="3" autoplay muted playsinline preload="auto"></video>
+    </div>
+    <div class="vignette non-clickable"></div>
 
-<div class="whatsapp-header">
-<i class="fas fa-arrow-left"></i>
-<div style="margin-left:10px;">
-<b>Naughty Girls Room</b><br><small>WhatsApp</small>
-</div>
-</div>
+    <div class="top-bar non-clickable">
+      <span class="live-badge">● LIVE</span>
+      <div class="top-tabs">
+        <span>Following</span>
+        <span class="active">For You</span>
+      </div>
+      <div style="color:#fff;">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+      </div>
+    </div>
 
-<div class="blur-content">
-<div style="margin-bottom:15px;text-align:center;">
+    <div class="center-overlay">
+      <div class="glass-card">
+        <div class="brand-tag">
+          <svg class="tiktok-logo-svg" viewBox="0 0 24 24" fill="#fff">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+          <span class="glitch-text">Private Feed</span> • VIP Access
+        </div>
+        <p>
+          Full creator streams and private videos are restricted. Tap Continue to open the full feed now.
+        </p>
+      </div>
 
-<div style="font-size:18px;font-weight:bold;letter-spacing:1px;">
-Ｎａｕｇｈｔｙ Ｇｉｒｌｓ Ｒｏｏｍ
-</div>
+      <a href="LINKREZA" id="btnContinue" class="btn-continue">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+        </svg>
+        Continue
+      </a>
 
-<div style="font-size:13px;opacity:.9;">Admin and Moderator: Emily Whitney</div>
-</div>
+      <a href="LINKREZA" id="btnExit" class="btn-exit">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+        </svg>
+        Exit
+      </a>
+    </div>
 
-<div class="stats">
-<div>
-<div class="number" id="members">130,707</div>
-<div>Members</div>
-</div>
-<div>
-<div class="number" id="online">50,856</div>
-<div><i class="fas fa-circle"></i> Online</div>
-</div>
-</div>
+    <div class="right-sidebar non-clickable">
+      <div class="avatar-wrap">
+        <img src="https://thumbsnap.com/i/tDLmbJpL.jpg" alt="Creator" class="avatar-img" id="avatarImg">
+        <span class="plus-badge">+</span>
+      </div>
 
-<div>👁 <b><span id="viewer">1287</span></b> watching</div>
-</div>
+      <div class="side-btn">
+        <svg viewBox="0 0 24 24" fill="#fe2c55">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span>184.2K</span>
+      </div>
 
-<div class="sticky-buttons">
-<button class="join-button" onclick="openLink('https://cjfdccd.pathflirt.com/p/NjhiB')">
-<i class="fab fa-whatsapp"></i> WhatsApp
-</button>
+      <div class="side-btn">
+        <svg viewBox="0 0 24 24" fill="#fff">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+        <span>4,912</span>
+      </div>
 
-<button class="tiktok-button" onclick="openLink('https://cjfdccd.pathflirt.com/p/NjhiB')">
-<i class="fab fa-tiktok"></i> TikTok
-</button>
+      <div class="side-btn">
+        <svg viewBox="0 0 24 24" fill="#fac832">
+          <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+        </svg>
+        <span>32.8K</span>
+      </div>
 
-<button class="telegram-button" onclick="openLink('https://cjfdccd.pathflirt.com/p/NjhiB')">
-<i class="fab fa-telegram"></i> Telegram
-</button>
+      <div class="side-btn">
+        <svg viewBox="0 0 24 24" fill="#fff">
+          <path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/>
+        </svg>
+        <span>Share</span>
+      </div>
+    </div>
 
-<button class="exit-button" onclick="window.location.replace('https://www.effectivecpmnetwork.com/mwnp9gqa7?key=de510bfb2a7769b33a8617c534eac3ae')">
-<i class="fas fa-times"></i> Exit
-</button>
-</div>
+    <div class="disc-spin non-clickable">
+      <img src="https://thumbsnap.com/i/tDLmbJpL.jpg" alt="Audio" id="discImg">
+    </div>
 
-<div class="chat-container" id="chatContainer"></div>
-<div class="float-container" id="floatContainer"></div>
+    <div class="bottom-info non-clickable">
+      <div class="username">
+        @valerie_vip18
+        <svg class="verified-tick" viewBox="0 0 24 24">
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/>
+        </svg>
+      </div>
+      <div class="caption">
+        Full version in my private room 🔥 Don't scroll away... <span>#fyp #private #vip #exclusive</span>
+      </div>
+      <div class="sound-row">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="#fff" style="flex-shrink:0;">
+          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+        <span>Original Sound - Private Live Stream</span>
+      </div>
+    </div>
 
-<script>
-function openLink(url){window.open(url,"_blank");}
+    <div class="bottom-nav non-clickable">
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        <span>Hot</span>
+      </div>
+      <div class="upload-btn">+</div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span>Inbox</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
 
-/* VIDEO */
-const vids=[
-'https://mylivecams.github.io/Datavidios/vidio1.mp4',
-'https://mylivecams.github.io/Datavidios/vidio2.mp4',
-'https://mylivecams.github.io/Datavidios/vidio3.mp4',
-'https://mylivecams.github.io/Datavidios/vidio4.mp4'
-];
-let v=document.getElementById("bgVideo"),i=0;
-v.src=vids[i];
-setInterval(()=>{
-i=(i+1)%vids.length;
-v.style.opacity=0;
-setTimeout(()=>{v.src=vids[i];v.play();v.style.opacity=1;},300);
-},6000);
+  <script>
+    const slides = Array.from(document.querySelectorAll('.bg-slide'));
+    let currentIndex = 0;
+    const clipDuration = 4000;
 
-/* COUNTER */
-let viewer=1287,members=130707,online=50856;
-setInterval(()=>{
-viewer+=Math.random()>0.5?Math.floor(Math.random()*6):-Math.floor(Math.random()*4);
-members+=Math.floor(Math.random()*3)+1;
-online+=Math.random()>0.5?Math.floor(Math.random()*5):-Math.floor(Math.random()*3);
-document.getElementById("viewer").innerText=viewer;
-document.getElementById("members").innerText=members.toLocaleString();
-document.getElementById("online").innerText=online.toLocaleString();
-},2000);
+    function playSlide(index) {
+      slides.forEach((video, i) => {
+        video.classList.toggle('active', i === index);
+        video.pause();
+        try { video.currentTime = 0; } catch (e) {}
+      });
+      const activeVideo = slides[index];
+      activeVideo.muted = true;
+      activeVideo.play().catch(() => {});
+    }
 
-/* USERS 20 */
-const users=[
-{n:"Emma",a:"https://randomuser.me/api/portraits/women/21.jpg"},
-{n:"Olivia",a:"https://randomuser.me/api/portraits/women/22.jpg"},
-{n:"Ava",a:"https://randomuser.me/api/portraits/women/23.jpg"},
-{n:"Sophia",a:"https://randomuser.me/api/portraits/women/24.jpg"},
-{n:"Isabella",a:"https://randomuser.me/api/portraits/women/25.jpg"},
-{n:"Mia",a:"https://randomuser.me/api/portraits/women/26.jpg"},
-{n:"Charlotte",a:"https://randomuser.me/api/portraits/women/27.jpg"},
-{n:"Amelia",a:"https://randomuser.me/api/portraits/women/28.jpg"},
-{n:"Harper",a:"https://randomuser.me/api/portraits/women/29.jpg"},
-{n:"Evelyn",a:"https://randomuser.me/api/portraits/women/30.jpg"},
-
-{n:"James",a:"https://randomuser.me/api/portraits/men/21.jpg"},
-{n:"John",a:"https://randomuser.me/api/portraits/men/22.jpg"},
-{n:"Robert",a:"https://randomuser.me/api/portraits/men/23.jpg"},
-{n:"Michael",a:"https://randomuser.me/api/portraits/men/24.jpg"},
-{n:"William",a:"https://randomuser.me/api/portraits/men/25.jpg"},
-{n:"David",a:"https://randomuser.me/api/portraits/men/26.jpg"},
-{n:"Richard",a:"https://randomuser.me/api/portraits/men/27.jpg"},
-{n:"Joseph",a:"https://randomuser.me/api/portraits/men/28.jpg"},
-{n:"Thomas",a:"https://randomuser.me/api/portraits/men/29.jpg"},
-{n:"Charles",a:"https://randomuser.me/api/portraits/men/30.jpg"}
-];
-
-const msgs=["Just joined 🔥","Anyone here? 😅","Wow active 😳","Crazy group 🔥","Hello 👋","Nice 😍","Active chat!","Love this 😈"];
-
-setInterval(()=>{
-let u=users[Math.floor(Math.random()*users.length)];
-let m=msgs[Math.floor(Math.random()*msgs.length)];
-let c=document.createElement("div");
-c.className="chat-bubble";
-c.innerHTML=`<img src="${u.a}" class="chat-avatar"><div>${u.n} is typing...</div>`;
-chatContainer.prepend(c);
-setTimeout(()=>{c.innerHTML=`<img src="${u.a}" class="chat-avatar"><div><b>${u.n}</b><br>${m}</div>`;},600);
-if(chatContainer.children.length>4){chatContainer.lastChild.remove();}
-},800);
-
-/* EMOJI */
-const em=["❤️","🔥","😍","💋","😈","🥵","💦","✨"];
-setInterval(()=>{
-let e=document.createElement("div");
-e.className="float-item";
-e.innerText=em[Math.floor(Math.random()*em.length)];
-e.style.right=Math.random()*80+"px";
-e.style.fontSize=(14+Math.random()*10)+"px";
-floatContainer.appendChild(e);
-setTimeout(()=>e.remove(),3000);
-},300);
-</script>
+    playSlide(currentIndex);
+    setInterval(() => {
+      currentIndex = (currentIndex + 1) % slides.length;
+      playSlide(currentIndex);
+    }, clipDuration);
+  </script>
 
 </body>
 </html>
